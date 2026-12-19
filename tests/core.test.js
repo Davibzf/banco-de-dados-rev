@@ -41,3 +41,17 @@ test('distratores SQL representam resultados concretos, sem alternativas genéri
   assert.ok(q.options.every(o=>!o.includes('Todas as linhas das tabelas')&&!o.includes('(duplicado)')&&!o.includes('Resultado de todas as combinações')),q.id);
  }
 });
+
+test('sessões vazias e contagens fracionárias ou inválidas',()=>{
+ assert.equal(buildSession(bank,0).length,0);
+ assert.equal(buildSession(bank,2.5).length,2);
+ assert.equal(buildSession(bank,NaN).length,10);
+ let calls=0;
+ assert.equal(buildSession(bank,10,()=>{calls++;return 0.3;}).length,10);
+ assert.equal(calls,10);
+});
+test('progresso com favoritos ou datas malformados é descartado',()=>{
+ for(const progress of [{...emptyProgress(),favorites:[null]},{...emptyProgress(),days:[42]}]){
+  assert.deepEqual(readProgress({getItem:()=>JSON.stringify(progress)}),emptyProgress());
+ }
+});
